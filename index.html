@@ -1,0 +1,2246 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Payment Reminder — M/s. Nirav Parikh, Daryapur</title>
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#065f46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Payment Reminder">
+    <meta name="application-name" content="Payment Reminder">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Custom scrollbar for smooth mobile/desktop experience */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Toast animation */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-anim {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+
+        /* A4 Print Styles for Party Ledger */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-family: Cambria, Georgia, 'Times New Roman', serif !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-ledger-area {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #334155 !important;
+                padding: 6px 8px !important;
+                font-size: 11pt !important;
+            }
+            th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-24 md:pb-10">
+
+    <!-- ================= TOP HEADER ================= -->
+    <header class="no-print sticky top-0 z-30 bg-[#065f46] text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-700/80 border border-emerald-500/40 flex items-center justify-center shrink-0 shadow-inner">
+                    <!-- Payment Reminder Bell + Ledger Icon -->
+                    <svg class="w-6 h-6 text-emerald-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Payment Reminder</h1>
+                    <p id="header-firm-name" class="text-xs text-emerald-200/95 font-medium truncate">M/s. Nirav Parikh, Daryapur</p>
+                </div>
+            </div>
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-emerald-950/50 p-1 rounded-xl border border-emerald-700/40">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="desktop-nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition">Dashboard</button>
+                <button onclick="switchTab('new-bill')" data-tab="new-bill" class="desktop-nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition">+ New Bill</button>
+                <button onclick="switchTab('ledger')" data-tab="ledger" class="desktop-nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition">Party Ledger</button>
+                <button onclick="switchTab('settings')" data-tab="settings" class="desktop-nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition">Data & Settings</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTAINER ================= -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="no-print space-y-4">
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Pending</p>
+                    <p id="kpi-pending" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">₹0</p>
+                    <p id="kpi-pending-count" class="text-xs text-slate-400 mt-0.5">0 bills pending</p>
+                </div>
+                <div class="bg-red-50/90 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-red-200">
+                    <p class="text-xs font-semibold text-red-700 uppercase tracking-wider">Overdue Bills</p>
+                    <p id="kpi-overdue-count-big" class="text-lg sm:text-2xl font-extrabold text-red-700 mt-1">0</p>
+                    <p id="kpi-overdue" class="text-xs text-red-600/90 font-semibold mt-0.5">₹0 overdue</p>
+                </div>
+                <div class="bg-amber-50/90 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-amber-200">
+                    <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Pending Bills</p>
+                    <p id="kpi-pending-bills-big" class="text-lg sm:text-2xl font-extrabold text-amber-700 mt-1">0</p>
+                    <p id="kpi-duesoon" class="text-xs text-amber-700/80 font-semibold mt-0.5">0 due soon</p>
+                </div>
+                <div class="bg-emerald-50/90 rounded-2xl p-3.5 sm:p-4 shadow-sm border border-emerald-200">
+                    <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Paid Bills</p>
+                    <p id="kpi-settled-count-big" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+                    <p id="kpi-received" class="text-xs text-emerald-700/80 font-semibold mt-0.5">₹0 received</p>
+                </div>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-3">
+                <div class="relative">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="dashboard-search" oninput="renderDashboard()" placeholder="Search Buyer, Seller, or Bill No..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition">
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="filter-pills">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition">All</button>
+                    <button onclick="setFilter('pending')" data-filter="pending" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Pending</button>
+                    <button onclick="setFilter('red')" data-filter="red" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Overdue</button>
+                    <button onclick="setFilter('settled')" data-filter="settled" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition">Paid</button>
+                </div>
+            </div>
+
+            <!-- Bills List -->
+            <div id="bills-container" class="space-y-3">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: NEW / EDIT BILL ==================== -->
+        <section id="tab-new-bill" class="no-print hidden space-y-4">
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 id="form-title" class="text-lg font-bold text-slate-900">New Cotton Seed Bill</h2>
+                        <p class="text-xs text-slate-500">Upload invoice for AI Auto-Scan or enter details manually</p>
+                    </div>
+                    <button type="button" id="cancel-edit-btn" onclick="resetBillForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 px-3 py-1.5 rounded-lg">Cancel Edit</button>
+                </div>
+
+                <!-- AI Auto-Scan Upload Box -->
+                <div class="mb-5 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-dashed border-emerald-300/80 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-emerald-950">AI Invoice Auto-Scan (PDF / Photo)</h3>
+                            <p class="text-xs text-emerald-800/80 mt-0.5">Extracts Seller, Buyer, Bill No., Date, Qty & Amount automatically.</p>
+                        </div>
+                    </div>
+
+                    <!-- Two Separate Mobile-Friendly Upload Buttons -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-3 py-3 rounded-xl shadow-sm transition">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            <span>Upload PDF</span>
+                            <input type="file" id="invoice-upload-pdf" accept="application/pdf,.pdf" class="hidden" onchange="handleInvoiceScan(event)">
+                        </label>
+                        <label class="cursor-pointer inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold px-3 py-3 rounded-xl shadow-sm transition">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Upload Photo / JPG</span>
+                            <input type="file" id="invoice-upload-img" accept="image/*" class="hidden" onchange="handleInvoiceScan(event)">
+                        </label>
+                    </div>
+
+                    <!-- AI Loading Status -->
+                    <div id="ai-scan-status" class="hidden pt-2.5 border-t border-emerald-200/80 flex items-center gap-2.5 text-xs font-semibold text-emerald-800">
+                        <svg class="animate-spin w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span id="ai-scan-text">AI Invoice padh raha hai...</span>
+                    </div>
+
+                    <!-- AI Inline Feedback Banner (Success / Friendly Error) -->
+                    <div id="ai-scan-feedback" class="hidden rounded-xl p-3 text-xs font-semibold leading-relaxed"></div>
+                </div>
+
+                <!-- Bill Form -->
+                <form id="bill-form" onsubmit="saveBill(event)" class="space-y-4">
+                    <input type="hidden" id="edit-bill-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Buyer Name (खरीदार) *</label>
+                            <input type="text" id="bill-buyer" list="buyers-datalist" required placeholder="e.g. Shree Balaji Oil Mill" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                            <datalist id="buyers-datalist"></datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Seller Name (विक्रेता / Ginning) *</label>
+                            <input type="text" id="bill-seller" list="sellers-datalist" required placeholder="e.g. Laxmi Ginning & Pressing" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                            <datalist id="sellers-datalist"></datalist>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Bill / Invoice No. *</label>
+                            <input type="text" id="bill-no" required placeholder="e.g. INV-2026-104" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Bill Date *</label>
+                            <input type="date" id="bill-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Quantity (Optional)</label>
+                            <input type="text" id="bill-qty" placeholder="e.g. 120 Quintals / 240 Bags" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Total Bill Amount (₹) *</label>
+                            <input type="number" id="bill-amount" required min="1" step="0.01" placeholder="e.g. 385000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Buyer WhatsApp No. (Optional, 10 digits)</label>
+                            <input type="tel" id="bill-buyer-phone" maxlength="10" placeholder="e.g. 9822012345" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Payment Terms (Manual Selection - Internal Tracking Only) -->
+                    <div class="pt-1">
+                        <label class="block text-xs font-bold text-slate-700 mb-2">Payment Term (Internal Overdue Tracking Only) *</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition hover:bg-slate-50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 border-slate-200">
+                                <input type="radio" name="payment-term" value="cd" checked class="mt-0.5 accent-emerald-600 w-4 h-4">
+                                <div>
+                                    <span class="block text-sm font-bold text-slate-900">1% Cash Discount (3–5 Days)</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">Green: 0–3d | Yellow: 4–5d | Red: &gt;5d</span>
+                                </div>
+                            </label>
+                            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition hover:bg-slate-50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50 border-slate-200">
+                                <input type="radio" name="payment-term" value="dhara" class="mt-0.5 accent-emerald-600 w-4 h-4">
+                                <div>
+                                    <span class="block text-sm font-bold text-slate-900">Dhara (15–20 Days)</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5">Green: 0–14d | Yellow: 15–20d | Red: &gt;20d</span>
+                                </div>
+                            </label>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1.5">Note: This term is only for your app's color alerts and will never appear in WhatsApp messages.</p>
+                    </div>
+
+                    <div class="pt-2 flex gap-3">
+                        <button type="submit" id="save-bill-btn" class="flex-1 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3 px-5 rounded-xl shadow-sm transition text-sm">Save Bill Entry</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: PARTY LEDGER ==================== -->
+        <section id="tab-ledger" class="hidden space-y-4">
+            <!-- Party List View -->
+            <div id="ledger-list-view" class="no-print space-y-4">
+                <!-- 2 Big Boxes: Buyer Parties & Seller Parties -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="toggle-buyers" onclick="setLedgerType('buyer')" class="text-left rounded-2xl p-4 border-2 transition shadow-sm space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider">Buyer Parties</span>
+                            <span id="buyer-box-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+                        </div>
+                        <p class="text-[11px] opacity-80 font-medium">खरीदार (देना बाकी)</p>
+                        <p id="buyer-box-pending" class="text-base sm:text-lg font-extrabold pt-1">₹0</p>
+                    </button>
+                    <button id="toggle-sellers" onclick="setLedgerType('seller')" class="text-left rounded-2xl p-4 border-2 transition shadow-sm space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider">Seller Parties</span>
+                            <span id="seller-box-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+                        </div>
+                        <p class="text-[11px] opacity-80 font-medium">विक्रेता (आना बाकी)</p>
+                        <p id="seller-box-pending" class="text-base sm:text-lg font-extrabold pt-1">₹0</p>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
+                    <!-- Search Party -->
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="ledger-search" oninput="renderPartyList()" placeholder="Search party name..." class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                    </div>
+                </div>
+
+                <div id="party-cards-container" class="space-y-2.5">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Party Detail & Print View -->
+            <div id="ledger-detail-view" class="hidden space-y-4">
+                <div class="no-print flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="closePartyDetail()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-sm hover:bg-slate-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                        Back
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openPartyStatementWhatsApp()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-green-600 hover:bg-green-700 px-3.5 py-2 rounded-xl shadow-sm transition">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.453.797 3.094 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/></svg>
+                            Send Statement
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 px-3.5 py-2 rounded-xl shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                            Print / PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Ledger Container -->
+                <div id="print-ledger-area" class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                    <!-- Print Header (visible on screen & print) -->
+                    <div class="border-b-2 border-slate-800 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                        <div>
+                            <p id="print-firm-title" class="text-xs font-bold uppercase tracking-widest text-emerald-800">M/s. Nirav Parikh, Daryapur</p>
+                            <h2 id="detail-party-name" class="text-xl font-extrabold text-slate-900 mt-0.5">Party Name</h2>
+                            <p id="detail-party-role" class="text-xs font-semibold text-slate-500">Buyer Account Statement</p>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <p class="text-xs text-slate-500">Statement Date: <span id="print-date" class="font-semibold text-slate-800"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Editable Party WhatsApp Number (Screen only, for Buyers & Sellers) -->
+                    <div id="detail-phone-box" class="no-print bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            <span id="detail-phone-label">Party WhatsApp Number:</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="tel" id="detail-party-phone" maxlength="10" placeholder="10-digit mobile no." class="w-40 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            <button onclick="savePartyPhone()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">Save No.</button>
+                        </div>
+                    </div>
+
+                    <!-- Party KPI Summary -->
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Billed</p>
+                            <p id="detail-total-billed" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">₹0</p>
+                        </div>
+                        <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200">
+                            <p class="text-[11px] font-semibold text-emerald-700 uppercase">Total Paid</p>
+                            <p id="detail-total-paid" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5">₹0</p>
+                        </div>
+                        <div class="bg-red-50 rounded-xl p-3 border border-red-200">
+                            <p class="text-[11px] font-semibold text-red-700 uppercase">Net Pending</p>
+                            <p id="detail-total-pending" class="text-base sm:text-lg font-extrabold text-red-700 mt-0.5">₹0</p>
+                        </div>
+                    </div>
+
+                    <!-- Linked Bills Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs uppercase border-y border-slate-200">
+                                    <th class="py-2.5 px-2.5 font-bold">Date / Bill No.</th>
+                                    <th id="detail-counterparty-col" class="py-2.5 px-2.5 font-bold">Seller</th>
+                                    <th class="py-2.5 px-2.5 font-bold text-right">Total</th>
+                                    <th class="py-2.5 px-2.5 font-bold text-right">Paid</th>
+                                    <th class="py-2.5 px-2.5 font-bold text-right">Pending</th>
+                                    <th class="py-2.5 px-2.5 font-bold text-center">Days</th>
+                                    <th class="no-print py-2.5 px-2.5 font-bold text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detail-bills-tbody" class="divide-y divide-slate-200 text-sm">
+                                <!-- Dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: DATA & SETTINGS ==================== -->
+        <section id="tab-settings" class="no-print hidden space-y-4">
+            <!-- PWA Install App Card -->
+            <div class="bg-gradient-to-br from-emerald-900 to-emerald-800 text-white rounded-2xl p-4 sm:p-6 shadow-md space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-extrabold">Install "Payment Reminder" App</h2>
+                            <p class="text-xs text-emerald-200">Add to your mobile Home Screen for 1-tap offline access</p>
+                        </div>
+                    </div>
+                </div>
+                <button id="pwa-install-btn" onclick="triggerPWAInstall()" class="hidden w-full bg-white text-emerald-900 hover:bg-emerald-50 font-extrabold text-sm py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Install App Now
+                </button>
+                <div class="bg-emerald-950/40 rounded-xl p-3.5 text-xs text-emerald-100 space-y-1.5 border border-emerald-700/50">
+                    <p class="font-bold text-white">Mobile Home Screen par kaise lagayein:</p>
+                    <p>• <strong>Android (Chrome):</strong> Upar right corner mein <strong>⋮ (3 dots)</strong> par tap karein → <strong>"Install app"</strong> ya <strong>"Add to Home screen"</strong> chunein.</p>
+                    <p>• <strong>iPhone (Safari):</strong> Niche <strong>Share</strong> icon par tap karein → <strong>"Add to Home Screen"</strong> chunein.</p>
+                </div>
+            </div>
+
+            <!-- Firm & WhatsApp Settings -->
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Firm & WhatsApp Settings</h2>
+                <form onsubmit="saveSettings(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Firm Name</label>
+                            <input type="text" id="set-firm-name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Your WhatsApp Number (Shown in Reminders)</label>
+                            <input type="text" id="set-wa-number" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Optional Gemini API Key (Leave blank if using inside Canvas)</label>
+                        <input type="password" id="set-api-key" placeholder="Only needed if hosted outside Canvas" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition">Save Settings</button>
+                        <button type="button" onclick="testGeminiApiKey()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-sm font-bold px-4 py-2.5 rounded-xl transition">Test API Key</button>
+                    </div>
+                    <div id="api-test-result" class="hidden rounded-xl p-3 text-xs font-semibold leading-relaxed"></div>
+                </form>
+            </div>
+
+            <!-- Export & Backup -->
+            <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-3">
+                <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">Backup & Export Data</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="exportToCSV()" class="flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm py-3 px-4 rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        Export Excel (.csv)
+                    </button>
+                    <button onclick="downloadJSONBackup()" class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-sm py-3 px-4 rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                        Download Backup
+                    </button>
+                    <label class="cursor-pointer flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-sm py-3 px-4 rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                        Restore Backup
+                        <input type="file" accept="application/json" class="hidden" onchange="restoreJSONBackup(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="bg-red-50/60 rounded-2xl p-4 sm:p-6 border border-red-200 space-y-3">
+                <h2 class="text-sm font-bold text-red-800">Reset / Clear All Data</h2>
+                <p class="text-xs text-red-700/80">This will permanently remove all saved bills and payment history from this browser.</p>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="openConfirmModal('Clear All Data?', 'All bills, payments, and party numbers will be permanently deleted.', clearAllData)" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">Clear All Data</button>
+                    <button onclick="openConfirmModal('Load Sample Deals?', 'This will reset your data to the 3 default sample cotton seed deals.', resetToSampleData)" class="bg-white hover:bg-red-50 text-red-700 border border-red-300 text-xs font-bold px-4 py-2.5 rounded-xl transition">Reset to Sample Data</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+    <nav class="no-print md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+        <div class="grid grid-cols-4 h-16">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                <span class="text-[10px] font-bold">Dashboard</span>
+            </button>
+            <button onclick="switchTab('new-bill')" data-tab="new-bill" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+                <span class="text-[10px] font-bold">New Bill</span>
+            </button>
+            <button onclick="switchTab('ledger')" data-tab="ledger" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                <span class="text-[10px] font-bold">Party Ledger</span>
+            </button>
+            <button onclick="switchTab('settings')" data-tab="settings" class="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                <span class="text-[10px] font-bold">Settings</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= MODAL: ADD / VIEW PART-PAYMENTS ================= -->
+    <div id="payment-modal" onclick="if(event.target === this) closePaymentModal()" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-emerald-900 text-white flex items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-base font-bold truncate">Payment Entry & History</h3>
+                    <p id="pm-subtitle" class="text-xs text-emerald-200 truncate"></p>
+                </div>
+                <button type="button" onclick="closePaymentModal()" aria-label="Close" class="shrink-0 p-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- Bill Financial Summary -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 min-w-0">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase truncate">Bill Total</p>
+                        <p id="pm-total" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 break-words leading-tight">₹0</p>
+                    </div>
+                    <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200 min-w-0">
+                        <p class="text-[10px] font-bold text-emerald-700 uppercase truncate">Paid So Far</p>
+                        <p id="pm-paid" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5 break-words leading-tight">₹0</p>
+                    </div>
+                    <div class="bg-red-50 p-2 rounded-xl border border-red-200 min-w-0">
+                        <p class="text-[10px] font-bold text-red-700 uppercase truncate">Remaining</p>
+                        <p id="pm-pending" class="text-xs sm:text-sm font-extrabold text-red-700 mt-0.5 break-words leading-tight">₹0</p>
+                    </div>
+                </div>
+
+                <!-- Record New Payment Form -->
+                <form id="payment-form" onsubmit="addPayment(event)" class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                    <input type="hidden" id="pm-bill-id">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Add New Payment</h4>
+                        <button type="button" onclick="fillFullPending()" class="text-[11px] font-bold text-emerald-700 hover:underline">Fill Full Pending</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Amount (₹) *</label>
+                            <input type="number" id="pm-amount" required min="1" step="0.01" placeholder="e.g. 100000" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Payment Date *</label>
+                            <input type="date" id="pm-date" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Mode</label>
+                            <select id="pm-mode" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="RTGS">RTGS</option>
+                                <option value="NEFT">NEFT</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">UTR / Reference Note</label>
+                            <input type="text" id="pm-note" placeholder="UTR / Cheque No." class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition">Save Payment</button>
+                        <button type="button" onclick="closePaymentModal()" class="w-full bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-700 font-bold py-2.5 rounded-xl text-sm border border-slate-300 shadow-xs transition">Close (Wapas Jayein)</button>
+                    </div>
+                </form>
+
+                <!-- Payment History List -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Payment History</h4>
+                    <div id="pm-history-list" class="space-y-2">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: WHATSAPP REMINDER PREVIEW ================= -->
+    <div id="whatsapp-modal" onclick="if(event.target === this) closeWhatsAppModal()" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.453.797 3.094 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.344-1.766-.672-3.094-1.344-5.109-4.484-5.266-4.688-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.359 2.422 1.5.297.141.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.703.813 2 .953.297.141.5.219.578.344.078.125.078.734-.172 1.438z"/></svg>
+                    <h3 id="wa-modal-title" class="text-base font-bold">Hindi WhatsApp Reminder</h3>
+                </div>
+                <button onclick="closeWhatsAppModal()" class="p-1.5 rounded-lg hover:bg-green-800 text-green-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
+                <textarea id="wa-preview-text" rows="11" oninput="updateWhatsAppLink()" class="w-full bg-[#e7ffdb] border border-green-200 rounded-2xl p-3.5 text-sm text-slate-900 leading-relaxed font-medium focus:outline-none focus:ring-2 focus:ring-green-600 resize-none"></textarea>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="copyWhatsAppMessage()" class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 font-bold py-3 rounded-xl text-sm transition">Copy Message</button>
+                    <a id="wa-send-link" href="#" target="_blank" rel="noopener noreferrer" onclick="handleWhatsAppOpen(event)" class="bg-green-600 hover:bg-green-700 active:scale-[0.98] text-white font-bold py-3 rounded-xl text-sm text-center shadow-sm transition">Open WhatsApp</a>
+                </div>
+                <button type="button" id="wa-share-btn" onclick="shareWhatsAppMessage()" class="hidden w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold py-2.5 rounded-xl text-xs transition">Share to WhatsApp (Mobile Share)</button>
+                <p class="text-[11px] text-slate-400 text-center">Tip: Preview mein WhatsApp direct na khule to <strong>Copy Message</strong> dabakar WhatsApp mein paste karein.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CONFIRMATION ================= -->
+    <div id="confirm-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4">
+            <div>
+                <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+                <p id="confirm-desc" class="text-sm text-slate-600 mt-1"></p>
+            </div>
+            <div class="flex gap-2.5 justify-end">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">Cancel</button>
+                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOAST NOTIFICATION ================= -->
+    <div id="toast" class="no-print hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap"></div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // ==========================================
+        // 1. STATE & CONSTANTS
+        // ==========================================
+        const STORAGE_KEYS = {
+            BILLS: 'np_cotton_bills_v1',
+            PHONES: 'np_cotton_phones_v1',
+            SETTINGS: 'np_cotton_settings_v1'
+        };
+
+        let bills = [];
+        let partyPhones = {};
+        let settings = {
+            firmName: 'M/s. Nirav Parikh, Daryapur',
+            waNumber: '98819 64888',
+            apiKey: ''
+        };
+
+        let currentTab = 'dashboard';
+        let currentFilter = 'pending';
+        let currentLedgerType = 'buyer';
+        let selectedPartyName = null;
+        let currentWhatsAppMessage = '';
+        let currentWhatsAppPhone = '';
+        let confirmCallback = null;
+        let deferredInstallPrompt = null;
+
+        // ==========================================
+        // 1B. DYNAMIC PWA MANIFEST & ICON SETUP
+        // ==========================================
+        function setupPWA() {
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#065f46"/>
+                <rect x="96" y="88" width="260" height="336" rx="28" fill="#ffffff" opacity="0.95"/>
+                <rect x="136" y="148" width="140" height="20" rx="10" fill="#065f46"/>
+                <rect x="136" y="196" width="180" height="16" rx="8" fill="#94a3b8"/>
+                <rect x="136" y="236" width="160" height="16" rx="8" fill="#94a3b8"/>
+                <rect x="136" y="276" width="120" height="16" rx="8" fill="#94a3b8"/>
+                <circle cx="356" cy="348" r="96" fill="#10b981" stroke="#065f46" stroke-width="16"/>
+                <path d="M356 296c-22 0-40 18-40 40v24l-12 14v8h104v-8l-12-14v-24c0-22-18-40-40-40zm0 112c10 0 18-8 18-18h-36c0 10 8 18 18 18z" fill="#ffffff"/>
+            </svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+            // Inject favicon & Apple Touch Icon
+            const linkIcon = document.createElement('link');
+            linkIcon.rel = 'icon';
+            linkIcon.type = 'image/svg+xml';
+            linkIcon.href = iconUrl;
+            document.head.appendChild(linkIcon);
+
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = iconUrl;
+            document.head.appendChild(appleIcon);
+
+            // Dynamically inject Web App Manifest via Blob URL
+            const manifest = {
+                name: 'Payment Reminder',
+                short_name: 'Payment Reminder',
+                description: 'Cotton Seed Brokerage Party Ledger & Payment Reminder — M/s. Nirav Parikh, Daryapur',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#f1f5f9',
+                theme_color: '#065f46',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = manifestUrl;
+            document.head.appendChild(manifestLink);
+
+            // Listen for browser install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) installBtn.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const installBtn = document.getElementById('pwa-install-btn');
+                if (installBtn) installBtn.classList.add('hidden');
+                showToast('Payment Reminder app installed!');
+            });
+        }
+
+        async function triggerPWAInstall() {
+            if (!deferredInstallPrompt) {
+                showToast('Browser menu (⋮) se "Add to Home screen" chunein.');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('Installing Payment Reminder...');
+            }
+            deferredInstallPrompt = null;
+            document.getElementById('pwa-install-btn').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 2. HELPER FUNCTIONS
+        // ==========================================
+
+        /** Format number in Indian Rupee format (e.g., ₹2,45,000) */
+        function formatINR(amount) {
+            const num = Number(amount) || 0;
+            return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        /** Format number without ₹ symbol for WhatsApp */
+        function formatNumIN(amount) {
+            const num = Number(amount) || 0;
+            return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        /** Format YYYY-MM-DD to DD/MM/YYYY */
+        function formatDateIN(dateStr) {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        /** Get today's date in YYYY-MM-DD */
+        function getTodayISO() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - offset * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        /** Get date N days ago in YYYY-MM-DD */
+        function getDateDaysAgo(daysAgo) {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - offset * 60000);
+            return local.toISOString().split('T')[0];
+        }
+
+        /** Calculate days elapsed since billDate */
+        function getDaysElapsed(billDateStr) {
+            if (!billDateStr) return 0;
+            const billDate = new Date(billDateStr + 'T00:00:00');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const diffTime = today - billDate;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return Math.max(0, diffDays);
+        }
+
+        /** Calculate paid & pending amounts for a bill */
+        function getBillFinancials(bill) {
+            const total = Number(bill.totalAmount) || 0;
+            const paid = (bill.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+            const pending = Math.max(0, total - paid);
+            const isSettled = pending <= 0.01;
+            return { total, paid, pending, isSettled };
+        }
+
+        /**
+         * Determine overdue status color based on internal term:
+         * - 1% Cash Discount ('cd'): Green 0-3d, Yellow 4-5d, Red >5d
+         * - Dhara ('dhara'): Green 0-14d, Yellow 15-20d, Red >20d
+         */
+        function getBillStatus(bill) {
+            const { isSettled } = getBillFinancials(bill);
+            if (isSettled) return { code: 'settled', label: 'Settled', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+
+            const days = getDaysElapsed(bill.billDate);
+            if (bill.term === 'cd') {
+                if (days > 5) return { code: 'red', label: `${days} Days Overdue`, badgeClass: 'bg-red-100 text-red-800 border-red-200' };
+                if (days >= 4) return { code: 'yellow', label: `${days} Days (Due Soon)`, badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' };
+                return { code: 'green', label: `${days} Days`, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            } else {
+                if (days > 20) return { code: 'red', label: `${days} Days Overdue`, badgeClass: 'bg-red-100 text-red-800 border-red-200' };
+                if (days >= 15) return { code: 'yellow', label: `${days} Days (Due Soon)`, badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' };
+                return { code: 'green', label: `${days} Days`, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            }
+        }
+
+        /** Safely escape HTML special characters */
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /** Generate unique ID */
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        /** Show floating toast notification */
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden', 'toast-anim');
+            void el.offsetWidth; // trigger reflow
+            el.classList.add('toast-anim');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. STORAGE & SAMPLE DATA
+        // ==========================================
+        function getSampleBills() {
+            return [
+                {
+                    id: 'bill_sample_1',
+                    buyerName: 'Shree Balaji Oil Mill',
+                    sellerName: 'Laxmi Ginning & Pressing',
+                    billNo: 'LGP-2026-104',
+                    billDate: getDateDaysAgo(8),
+                    quantity: '120 Quintals',
+                    totalAmount: 384000,
+                    term: 'cd',
+                    payments: []
+                },
+                {
+                    id: 'bill_sample_2',
+                    buyerName: 'Mahalaxmi Cotton Oil Industries',
+                    sellerName: 'Kisan Agro Ginning Factory',
+                    billNo: 'KAG-2026-089',
+                    billDate: getDateDaysAgo(18),
+                    quantity: '150 Quintals',
+                    totalAmount: 472500,
+                    term: 'dhara',
+                    payments: [
+                        {
+                            id: 'pay_sample_1',
+                            amount: 200000,
+                            date: getDateDaysAgo(5),
+                            mode: 'RTGS',
+                            note: 'UTR40291837465'
+                        }
+                    ]
+                },
+                {
+                    id: 'bill_sample_3',
+                    buyerName: 'Vidarbha Solvent Extraction',
+                    sellerName: 'Laxmi Ginning & Pressing',
+                    billNo: 'LGP-2026-072',
+                    billDate: getDateDaysAgo(24),
+                    quantity: '100 Quintals',
+                    totalAmount: 315000,
+                    term: 'dhara',
+                    payments: [
+                        {
+                            id: 'pay_sample_2',
+                            amount: 315000,
+                            date: getDateDaysAgo(10),
+                            mode: 'RTGS',
+                            note: 'Full Settled'
+                        }
+                    ]
+                }
+            ];
+        }
+
+        function loadData() {
+            try {
+                const savedBills = localStorage.getItem(STORAGE_KEYS.BILLS);
+                if (savedBills !== null) {
+                    bills = JSON.parse(savedBills);
+                } else {
+                    bills = getSampleBills();
+                    saveBillsToStorage();
+                }
+
+                const savedPhones = localStorage.getItem(STORAGE_KEYS.PHONES);
+                partyPhones = savedPhones ? JSON.parse(savedPhones) : {
+                    'Shree Balaji Oil Mill': '',
+                    'Mahalaxmi Cotton Oil Industries': ''
+                };
+
+                const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (savedSettings) {
+                    settings = { ...settings, ...JSON.parse(savedSettings) };
+                }
+            } catch (e) {
+                console.error('Error loading localStorage:', e);
+                bills = getSampleBills();
+            }
+        }
+
+        function saveBillsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.BILLS, JSON.stringify(bills));
+            } catch (e) {
+                showToast('Storage save error!');
+            }
+        }
+
+        function savePhonesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PHONES, JSON.stringify(partyPhones));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveSettingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function applySettingsToUI() {
+            const firmHeader = document.getElementById('header-firm-name');
+            if (firmHeader) firmHeader.textContent = settings.firmName;
+            const printFirm = document.getElementById('print-firm-title');
+            if (printFirm) printFirm.textContent = settings.firmName;
+
+            const firmInput = document.getElementById('set-firm-name');
+            if (firmInput) firmInput.value = settings.firmName;
+            const waInput = document.getElementById('set-wa-number');
+            if (waInput) waInput.value = settings.waNumber;
+            const apiInput = document.getElementById('set-api-key');
+            if (apiInput) apiInput.value = settings.apiKey || '';
+        }
+
+        function updatePartyDatalists() {
+            const buyers = [...new Set(bills.map(b => b.buyerName).filter(Boolean))].sort();
+            const sellers = [...new Set(bills.map(b => b.sellerName).filter(Boolean))].sort();
+
+            const buyerDL = document.getElementById('buyers-datalist');
+            if (buyerDL) {
+                buyerDL.innerHTML = buyers.map(n => `<option value="${escapeHTML(n)}">`).join('');
+            }
+            const sellerDL = document.getElementById('sellers-datalist');
+            if (sellerDL) {
+                sellerDL.innerHTML = sellers.map(n => `<option value="${escapeHTML(n)}">`).join('');
+            }
+        }
+
+        // ==========================================
+        // 4. NAVIGATION
+        // ==========================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            const tabs = ['dashboard', 'new-bill', 'ledger', 'settings'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tabName);
+            });
+
+            // Desktop nav styling
+            document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('bg-white', isActive);
+                btn.classList.toggle('text-emerald-900', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+                btn.classList.toggle('text-emerald-100', !isActive);
+                btn.classList.toggle('hover:bg-emerald-800/60', !isActive);
+            });
+
+            // Mobile nav styling
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-emerald-700', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+            });
+
+            if (tabName === 'dashboard') {
+                renderDashboard();
+            } else if (tabName === 'new-bill') {
+                updatePartyDatalists();
+                const dateEl = document.getElementById('bill-date');
+                if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
+            } else if (tabName === 'ledger') {
+                closePartyDetail();
+                renderPartyList();
+            } else if (tabName === 'settings') {
+                applySettingsToUI();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. DASHBOARD & FILTERING
+        // ==========================================
+        function setFilter(filterCode) {
+            currentFilter = filterCode;
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            // Update filter pill styles
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                const active = pill.dataset.filter === currentFilter;
+                pill.className = `filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+                    active
+                        ? 'bg-emerald-700 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`;
+            });
+
+            // Compute KPI totals
+            let totalPendingAmt = 0;
+            let pendingCount = 0;
+            let overdueAmt = 0;
+            let overdueCount = 0;
+            let dueSoonCount = 0;
+            let paidBillsCount = 0;
+            let totalReceivedAmt = 0;
+
+            bills.forEach(bill => {
+                const { paid, pending, isSettled } = getBillFinancials(bill);
+                const status = getBillStatus(bill);
+                totalReceivedAmt += paid;
+
+                if (isSettled) {
+                    paidBillsCount++;
+                } else {
+                    pendingCount++;
+                    totalPendingAmt += pending;
+                    if (status.code === 'red') {
+                        overdueCount++;
+                        overdueAmt += pending;
+                    } else if (status.code === 'yellow') {
+                        dueSoonCount++;
+                    }
+                }
+            });
+
+            document.getElementById('kpi-pending').textContent = formatINR(totalPendingAmt);
+            document.getElementById('kpi-pending-count').textContent = `${pendingCount} bill${pendingCount === 1 ? '' : 's'} pending`;
+            document.getElementById('kpi-overdue-count-big').textContent = overdueCount;
+            document.getElementById('kpi-overdue').textContent = `${formatINR(overdueAmt)} overdue`;
+            document.getElementById('kpi-pending-bills-big').textContent = pendingCount;
+            document.getElementById('kpi-duesoon').textContent = `${dueSoonCount} due soon`;
+            document.getElementById('kpi-settled-count-big').textContent = paidBillsCount;
+            document.getElementById('kpi-received').textContent = `${formatINR(totalReceivedAmt)} received`;
+
+            // Filter & search bills
+            const query = (document.getElementById('dashboard-search')?.value || '').trim().toLowerCase();
+            const filtered = bills.filter(bill => {
+                const { isSettled } = getBillFinancials(bill);
+                const status = getBillStatus(bill);
+
+                if (currentFilter === 'pending' && isSettled) return false;
+                if (currentFilter === 'red' && status.code !== 'red') return false;
+                if (currentFilter === 'settled' && !isSettled) return false;
+
+                if (query) {
+                    const hay = `${bill.buyerName} ${bill.sellerName} ${bill.billNo}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            // Sort: Overdue first, then oldest bill date first
+            const priority = { red: 0, yellow: 1, green: 2, settled: 3 };
+            filtered.sort((a, b) => {
+                const sa = getBillStatus(a).code;
+                const sb = getBillStatus(b).code;
+                if (priority[sa] !== priority[sb]) return priority[sa] - priority[sb];
+                return new Date(a.billDate) - new Date(b.billDate);
+            });
+
+            const container = document.getElementById('bills-container');
+            if (!filtered.length) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 shadow-sm">
+                        <p class="text-sm font-bold text-slate-700">Koi bill nahi mila</p>
+                        <p class="text-xs text-slate-400 mt-1">Naya bill add karne ke liye "+ New Bill" tab par jayein.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(bill => {
+                const { total, paid, pending, isSettled } = getBillFinancials(bill);
+                const status = getBillStatus(bill);
+                const termLabel = bill.term === 'cd' ? '1% CD (3–5d)' : 'Dhara (15–20d)';
+                const safeId = escapeHTML(bill.id);
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">#${escapeHTML(bill.billNo)}</span>
+                                    <span class="text-xs text-slate-400">${formatDateIN(bill.billDate)}</span>
+                                    <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${termLabel}</span>
+                                </div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5 truncate">
+                                    ${escapeHTML(bill.buyerName)}
+                                </h3>
+                                <p class="text-xs text-slate-500 truncate">
+                                    Seller: <span class="font-semibold text-slate-700">${escapeHTML(bill.sellerName)}</span>
+                                    ${bill.quantity ? ` • ${escapeHTML(bill.quantity)}` : ''}
+                                </p>
+                            </div>
+                            <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border ${status.badgeClass}">
+                                ${status.label}
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
+                            <div>
+                                <p class="text-[10px] font-semibold text-slate-400 uppercase">Total</p>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800">${formatINR(total)}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-semibold text-emerald-600 uppercase">Paid</p>
+                                <p class="text-xs sm:text-sm font-bold text-emerald-700">${formatINR(paid)}</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-semibold text-red-600 uppercase">Pending</p>
+                                <p class="text-xs sm:text-sm font-extrabold ${isSettled ? 'text-emerald-700' : 'text-red-700'}">${formatINR(pending)}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                            <button onclick="openPaymentModal('${safeId}')" class="flex-1 min-w-[110px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition">
+                                ${isSettled ? 'View Payments' : '+ Add Payment'}
+                            </button>
+                            ${!isSettled ? `
+                                <button onclick="openWhatsAppModal('${safeId}')" class="flex-1 min-w-[110px] bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition inline-flex items-center justify-center gap-1.5">
+                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.453.797 3.094 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2z"/></svg>
+                                    WhatsApp
+                                </button>
+                            ` : ''}
+                            <button onclick="editBill('${safeId}')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Edit Bill">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                            </button>
+                            <button onclick="confirmDeleteBill('${safeId}')" class="p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition" title="Delete Bill">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5B. BILL FORM CRUD
+        // ==========================================
+        function saveBill(event) {
+            event.preventDefault();
+            const editId = document.getElementById('edit-bill-id').value.trim();
+            const buyerName = document.getElementById('bill-buyer').value.trim();
+            const sellerName = document.getElementById('bill-seller').value.trim();
+            const billNo = document.getElementById('bill-no').value.trim();
+            const billDate = document.getElementById('bill-date').value;
+            const quantity = document.getElementById('bill-qty').value.trim();
+            const totalAmount = parseFloat(document.getElementById('bill-amount').value) || 0;
+            const buyerPhone = document.getElementById('bill-buyer-phone').value.replace(/\D/g, '').slice(-10);
+            const termEl = document.querySelector('input[name="payment-term"]:checked');
+            const term = termEl ? termEl.value : 'cd';
+
+            if (!buyerName || !sellerName || !billNo || !billDate || totalAmount <= 0) {
+                showToast('Kripya sabhi zaroori details bharein.');
+                return;
+            }
+
+            if (buyerPhone) {
+                partyPhones[buyerName] = buyerPhone;
+                savePhonesToStorage();
+            }
+
+            if (editId) {
+                const idx = bills.findIndex(b => b.id === editId);
+                if (idx !== -1) {
+                    bills[idx] = {
+                        ...bills[idx],
+                        buyerName,
+                        sellerName,
+                        billNo,
+                        billDate,
+                        quantity,
+                        totalAmount,
+                        term
+                    };
+                }
+                showToast('Bill updated successfully!');
+            } else {
+                bills.unshift({
+                    id: generateId('bill'),
+                    buyerName,
+                    sellerName,
+                    billNo,
+                    billDate,
+                    quantity,
+                    totalAmount,
+                    term,
+                    payments: []
+                });
+                showToast('New bill saved!');
+            }
+
+            saveBillsToStorage();
+            resetBillForm();
+            switchTab('dashboard');
+        }
+
+        function editBill(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+
+            document.getElementById('edit-bill-id').value = bill.id;
+            document.getElementById('bill-buyer').value = bill.buyerName;
+            document.getElementById('bill-seller').value = bill.sellerName;
+            document.getElementById('bill-no').value = bill.billNo;
+            document.getElementById('bill-date').value = bill.billDate;
+            document.getElementById('bill-qty').value = bill.quantity || '';
+            document.getElementById('bill-amount').value = bill.totalAmount;
+            document.getElementById('bill-buyer-phone').value = partyPhones[bill.buyerName] || '';
+
+            const radio = document.querySelector(`input[name="payment-term"][value="${bill.term || 'cd'}"]`);
+            if (radio) radio.checked = true;
+
+            document.getElementById('form-title').textContent = 'Edit Bill Entry';
+            document.getElementById('save-bill-btn').textContent = 'Update Bill Entry';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('ai-scan-feedback').classList.add('hidden');
+
+            switchTab('new-bill');
+        }
+
+        function resetBillForm() {
+            document.getElementById('bill-form').reset();
+            document.getElementById('edit-bill-id').value = '';
+            document.getElementById('bill-date').value = getTodayISO();
+            document.getElementById('form-title').textContent = 'New Cotton Seed Bill';
+            document.getElementById('save-bill-btn').textContent = 'Save Bill Entry';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('ai-scan-feedback').classList.add('hidden');
+        }
+
+        function confirmDeleteBill(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+            openConfirmModal(
+                'Delete Bill?',
+                `Bill #${bill.billNo} (${bill.buyerName}) aur iski payment history delete ho jayegi.`,
+                () => {
+                    bills = bills.filter(b => b.id !== billId);
+                    saveBillsToStorage();
+                    renderDashboard();
+                    if (currentTab === 'ledger' && selectedPartyName) {
+                        openPartyDetail(selectedPartyName, currentLedgerType);
+                    }
+                    showToast('Bill deleted.');
+                }
+            );
+        }
+
+        // ==========================================
+        // 6. AI AUTO-SCAN (GEMINI API)
+        // ==========================================
+        async function fetchWithBackoff(url, options, maxRetries = 2) {
+            let delay = 800;
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return await res.json();
+                    if (res.status === 429 || res.status >= 500) {
+                        const errData = await res.json().catch(() => ({}));
+                        if (i === maxRetries) return { _error: errData?.error?.message || `Server busy (${res.status})`, _status: res.status };
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    const errData = await res.json().catch(() => ({}));
+                    return { _error: errData?.error?.message || `HTTP ${res.status}`, _status: res.status };
+                } catch (err) {
+                    if (i === maxRetries) return { _error: err?.message || 'Network / Blocked error', _status: 0 };
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+            return { _error: 'Scan failed', _status: 0 };
+        }
+
+        function showScanFeedback(type, message) {
+            const box = document.getElementById('ai-scan-feedback');
+            if (!box) return;
+            box.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border', 'border-emerald-300', 'bg-amber-50', 'text-amber-900', 'border-amber-300');
+            if (type === 'success') {
+                box.classList.add('bg-emerald-100', 'text-emerald-900', 'border', 'border-emerald-300');
+            } else {
+                box.classList.add('bg-amber-50', 'text-amber-900', 'border', 'border-amber-300');
+            }
+            box.textContent = message;
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = reader.result || '';
+                    const base64 = String(result).split(',')[1] || '';
+                    resolve(base64);
+                };
+                reader.onerror = () => reject(new Error('File read error'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /** Compress large mobile camera images so AI scan is fast & reliable */
+        function compressImageToBase64(file, maxDim = 1600, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve({ base64: dataUrl.split(',')[1] || '', mimeType: 'image/jpeg' });
+                    };
+                    img.onerror = () => reject(new Error('Image load failed'));
+                    img.src = e.target.result;
+                };
+                reader.onerror = () => reject(new Error('File read failed'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        let cachedWorkingModel = '';
+
+        /** Dynamically fetch available Gemini models for this API key */
+        async function discoverAvailableModels(apiKey) {
+            const fallbackModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-flash-latest'];
+            if (!apiKey) return fallbackModels;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                if (!res.ok) return fallbackModels;
+                const data = await res.json();
+                const allModels = (data.models || [])
+                    .filter(m =>
+                        Array.isArray(m.supportedGenerationMethods) &&
+                        m.supportedGenerationMethods.includes('generateContent') &&
+                        /gemini/i.test(m.name || '') &&
+                        !/(tts|audio|image|embedding|aqa|robotics|computer-use|deep-research)/i.test(m.name || '')
+                    )
+                    .map(m => (m.name || '').replace(/^models\//, ''));
+
+                if (!allModels.length) return fallbackModels;
+
+                // Prioritize fast flash models for invoice scanning
+                allModels.sort((a, b) => {
+                    const score = (name) => {
+                        let s = 0;
+                        if (/flash/i.test(name)) s += 20;
+                        if (/2\.5|3\./i.test(name)) s += 10;
+                        if (/lite/i.test(name)) s -= 2;
+                        if (/exp|preview/i.test(name)) s -= 3;
+                        return s;
+                    };
+                    return score(b) - score(a);
+                });
+
+                return allModels.slice(0, 6);
+            } catch (e) {
+                return fallbackModels;
+            }
+        }
+
+        /** Try available Gemini models automatically so scan succeeds reliably */
+        async function callGeminiWithFallback(payload, apiKey) {
+            const cleanKey = (apiKey || '').trim();
+            let models = await discoverAvailableModels(cleanKey);
+
+            // Try previously working model first
+            if (cachedWorkingModel) {
+                models = [cachedWorkingModel, ...models.filter(m => m !== cachedWorkingModel)];
+            }
+
+            const errors = [];
+            for (const model of models) {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+                const res = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                }, 1);
+
+                if (!res._error) {
+                    cachedWorkingModel = model;
+                    return { data: res, model };
+                }
+                errors.push(`${model}: ${res._error}`);
+                // Stop immediately if API key itself is invalid
+                if (res._status === 400 && /API key not valid/i.test(res._error)) {
+                    break;
+                }
+            }
+            return { _error: errors[0] || 'No working model found' };
+        }
+
+        /** Quick 1-click API Key tester in Settings */
+        async function testGeminiApiKey() {
+            const keyInput = document.getElementById('set-api-key');
+            const out = document.getElementById('api-test-result');
+            const keyToTest = (keyInput?.value || settings.apiKey || '').trim();
+
+            out.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-red-50', 'text-red-800', 'border', 'border-emerald-300', 'border-red-200');
+
+            if (!keyToTest) {
+                out.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200');
+                out.textContent = 'Pehle upar box mein apni Gemini API Key paste karein.';
+                return;
+            }
+
+            // Save key automatically before testing
+            settings.apiKey = keyToTest;
+            cachedWorkingModel = '';
+            saveSettingsToStorage();
+
+            out.classList.add('bg-slate-100', 'text-slate-700', 'border', 'border-slate-200');
+            out.textContent = 'Available Gemini models check ho rahe hain...';
+
+            const result = await callGeminiWithFallback({
+                contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }]
+            }, keyToTest);
+
+            out.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-200');
+            if (result._error) {
+                out.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200');
+                out.textContent = `❌ Key Test Failed — Reason: ${result._error}`;
+            } else {
+                out.classList.add('bg-emerald-100', 'text-emerald-900', 'border', 'border-emerald-300');
+                out.textContent = `✅ API Key bilkul sahi chal rahi hai! (Model: ${result.model}) — Ab New Bill mein invoice scan karein.`;
+            }
+        }
+
+        async function handleInvoiceScan(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const statusBox = document.getElementById('ai-scan-status');
+            const statusText = document.getElementById('ai-scan-text');
+            const feedbackBox = document.getElementById('ai-scan-feedback');
+
+            feedbackBox.classList.add('hidden');
+            statusBox.classList.remove('hidden');
+            statusText.textContent = `AI Invoice padh raha hai... (${file.name})`;
+
+            try {
+                let mimeType = file.type;
+                if (!mimeType) {
+                    mimeType = file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg';
+                }
+
+                let base64Data = '';
+                if (mimeType.startsWith('image/')) {
+                    const compressed = await compressImageToBase64(file);
+                    base64Data = compressed.base64;
+                    mimeType = compressed.mimeType;
+                } else {
+                    base64Data = await fileToBase64(file);
+                }
+
+                if (!base64Data) {
+                    showScanFeedback('error', 'File read nahi ho payi. Kripya dobara try karein ya niche manually details bharein.');
+                    return;
+                }
+
+                const apiKey = (settings.apiKey && settings.apiKey.trim()) ? settings.apiKey.trim() : "";
+
+                const prompt = `Extract invoice details from this Indian cotton seed / agricultural commodity invoice.
+Return ONLY valid JSON with these keys:
+- sellerName: Name of the seller / ginning factory issuing the invoice
+- buyerName: Name of the buyer / billed-to party
+- billNo: Invoice or Bill number
+- billDate: Invoice date formatted strictly as YYYY-MM-DD (if year is 2 digits like 26, assume 2026)
+- quantity: Quantity with unit (e.g. "120 Quintals" or "250 Bags")
+- totalAmount: Final grand total invoice amount as a plain number (no commas or currency symbols)`;
+
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType, data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                sellerName: { type: 'STRING' },
+                                buyerName: { type: 'STRING' },
+                                billNo: { type: 'STRING' },
+                                billDate: { type: 'STRING' },
+                                quantity: { type: 'STRING' },
+                                totalAmount: { type: 'NUMBER' }
+                            }
+                        }
+                    }
+                };
+
+                const result = await callGeminiWithFallback(payload, apiKey);
+
+                if (result._error) {
+                    showScanFeedback(
+                        'error',
+                        `AI Auto-Scan error: ${result._error} — Kripya Settings mein "Test API Key" dabakar check karein, ya niche details manually bhar kar Save karein.`
+                    );
+                    return;
+                }
+
+                const rawText = result.data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) {
+                    showScanFeedback('error', 'Invoice se data read nahi ho paya. Kripya clear photo/PDF upload karein ya niche manually details bharein.');
+                    return;
+                }
+
+                const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                const extracted = JSON.parse(cleanedJson);
+
+                if (extracted.buyerName) document.getElementById('bill-buyer').value = extracted.buyerName.trim();
+                if (extracted.sellerName) document.getElementById('bill-seller').value = extracted.sellerName.trim();
+                if (extracted.billNo) document.getElementById('bill-no').value = extracted.billNo.trim();
+                if (extracted.billDate && /^\d{4}-\d{2}-\d{2}$/.test(extracted.billDate)) {
+                    document.getElementById('bill-date').value = extracted.billDate;
+                }
+                if (extracted.quantity) document.getElementById('bill-qty').value = extracted.quantity.trim();
+                if (extracted.totalAmount) document.getElementById('bill-amount').value = extracted.totalAmount;
+
+                // Auto-fill buyer phone if already known
+                const bName = (extracted.buyerName || '').trim();
+                if (bName && partyPhones[bName]) {
+                    document.getElementById('bill-buyer-phone').value = partyPhones[bName];
+                }
+
+                showScanFeedback('success', '✅ Invoice scan ho gaya! Kripya niche details check karein, 1% CD ya Dhara chunein aur Save Bill dabayein.');
+                showToast('Invoice scanned successfully!');
+            } catch (err) {
+                showScanFeedback(
+                    'error',
+                    `AI Scan error: ${err?.message || 'Unknown error'} — Aap niche form mein details manually bhar kar Save kar sakte hain.`
+                );
+            } finally {
+                statusBox.classList.add('hidden');
+                event.target.value = '';
+            }
+        }
+
+        // ==========================================
+        // 7. PART-PAYMENT MODAL & LOGIC
+        // ==========================================
+        function openPaymentModal(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+
+            document.getElementById('pm-bill-id').value = bill.id;
+            document.getElementById('pm-subtitle').textContent = `${bill.buyerName} → ${bill.sellerName} (#${bill.billNo})`;
+            document.getElementById('pm-date').value = getTodayISO();
+            document.getElementById('pm-amount').value = '';
+            document.getElementById('pm-note').value = '';
+
+            refreshPaymentModalContent(bill);
+            document.getElementById('payment-modal').classList.remove('hidden');
+        }
+
+        function refreshPaymentModalContent(bill) {
+            const { total, paid, pending } = getBillFinancials(bill);
+            document.getElementById('pm-total').textContent = formatINR(total);
+            document.getElementById('pm-paid').textContent = formatINR(paid);
+            document.getElementById('pm-pending').textContent = formatINR(pending);
+
+            const listEl = document.getElementById('pm-history-list');
+            const payments = bill.payments || [];
+            if (!payments.length) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-slate-100">Abhi tak koi payment entry nahi hui hai.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = payments.map(p => `
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-xl p-3">
+                    <div class="min-w-0">
+                        <p class="text-sm font-extrabold text-emerald-700">${formatINR(p.amount)} <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded ml-1">${escapeHTML(p.mode)}</span></p>
+                        <p class="text-xs text-slate-500 mt-0.5">${formatDateIN(p.date)}${p.note ? ` • ${escapeHTML(p.note)}` : ''}</p>
+                    </div>
+                    <button type="button" onclick="deletePayment('${escapeHTML(bill.id)}', '${escapeHTML(p.id)}')" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition" title="Delete Payment">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function fillFullPending() {
+            const billId = document.getElementById('pm-bill-id').value;
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+            const { pending } = getBillFinancials(bill);
+            if (pending > 0) {
+                document.getElementById('pm-amount').value = pending;
+            }
+        }
+
+        function addPayment(event) {
+            event.preventDefault();
+            const billId = document.getElementById('pm-bill-id').value;
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+
+            const amount = parseFloat(document.getElementById('pm-amount').value) || 0;
+            const date = document.getElementById('pm-date').value;
+            const mode = document.getElementById('pm-mode').value;
+            const note = document.getElementById('pm-note').value.trim();
+
+            if (amount <= 0 || !date) {
+                showToast('Sahi amount aur date dalein.');
+                return;
+            }
+
+            bill.payments = bill.payments || [];
+            bill.payments.push({
+                id: generateId('pay'),
+                amount,
+                date,
+                mode,
+                note
+            });
+
+            saveBillsToStorage();
+            document.getElementById('pm-amount').value = '';
+            document.getElementById('pm-note').value = '';
+            refreshPaymentModalContent(bill);
+            renderDashboard();
+            if (currentTab === 'ledger' && selectedPartyName) {
+                openPartyDetail(selectedPartyName, currentLedgerType);
+            }
+            showToast('Payment saved!');
+        }
+
+        function deletePayment(billId, paymentId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+            bill.payments = (bill.payments || []).filter(p => p.id !== paymentId);
+            saveBillsToStorage();
+            refreshPaymentModalContent(bill);
+            renderDashboard();
+            if (currentTab === 'ledger' && selectedPartyName) {
+                openPartyDetail(selectedPartyName, currentLedgerType);
+            }
+            showToast('Payment entry removed.');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 8. PURE HINDI WHATSAPP REMINDER
+        // ==========================================
+        function buildHindiWhatsAppMessage(bill) {
+            const { total, paid, pending } = getBillFinancials(bill);
+            const days = getDaysElapsed(bill.billDate);
+            const waNo = (settings.waNumber || '98819 64888').trim();
+            const firm = (settings.firmName || 'M/s. Nirav Parikh, Daryapur').trim();
+
+            let lines = [
+                `नमस्ते *${bill.buyerName}* जी,`,
+                ``,
+                `*कॉटन सीड के बकाया पेमेंट के लिए यह रिमाइंडर है:*`,
+                ``,
+                `• सेलर: *${bill.sellerName}*`,
+                `• बिल नं.: *${bill.billNo}*`,
+                `• तारीख: *${formatDateIN(bill.billDate)}*`
+            ];
+
+            if (paid > 0) {
+                lines.push(`• कुल बिल: *₹${formatNumIN(total)}*`);
+                lines.push(`• जमा पेमेंट: *₹${formatNumIN(paid)}*`);
+                lines.push(`• बकाया राशि: *₹${formatNumIN(pending)}*`);
+            } else {
+                lines.push(`• बकाया राशि: *₹${formatNumIN(pending)}*`);
+            }
+
+            lines.push(`• *बिल को ${days} दिन होगया है जी*`);
+            lines.push(``);
+            lines.push(`कृपया बकाया पेमेंट जल्द करवाकर उसकी डिटेल मेरे `);
+            lines.push(`*${waNo}* नंबर पर *Whatsapp* करें।`);
+            lines.push(``);
+            lines.push(`*कृपया जल्दी पेमेंट करने के लिए विनती है।*`);
+            lines.push(``);
+            lines.push(`धन्यवाद,`);
+            lines.push(`*${firm}*`);
+
+            return lines.join('\n');
+        }
+
+        function openWhatsAppModal(billId) {
+            const bill = bills.find(b => b.id === billId);
+            if (!bill) return;
+
+            currentWhatsAppMessage = buildHindiWhatsAppMessage(bill);
+            currentWhatsAppPhone = (partyPhones[bill.buyerName] || '').replace(/\D/g, '');
+
+            const titleEl = document.getElementById('wa-modal-title');
+            if (titleEl) titleEl.textContent = 'Hindi WhatsApp Reminder';
+
+            const previewEl = document.getElementById('wa-preview-text');
+            previewEl.value = currentWhatsAppMessage;
+            updateWhatsAppLink();
+
+            const shareBtn = document.getElementById('wa-share-btn');
+            if (shareBtn) {
+                shareBtn.classList.toggle('hidden', !navigator.share);
+            }
+
+            document.getElementById('whatsapp-modal').classList.remove('hidden');
+        }
+
+        /** Build full Hindi Ledger Statement for a Buyer or Seller */
+        function buildPartyStatementMessage(partyName, type) {
+            const isBuyer = type === 'buyer';
+            const partyBills = bills
+                .filter(b => (isBuyer ? b.buyerName : b.sellerName) === partyName)
+                .sort((a, b) => new Date(a.billDate) - new Date(b.billDate));
+
+            let totBilled = 0, totPaid = 0, totPending = 0;
+            const billLines = [];
+
+            partyBills.forEach((b, idx) => {
+                const { total, paid, pending, isSettled } = getBillFinancials(b);
+                const days = getDaysElapsed(b.billDate);
+                totBilled += total;
+                totPaid += paid;
+                totPending += pending;
+
+                const otherParty = isBuyer ? b.sellerName : b.buyerName;
+                const statusText = isSettled ? 'जमा (Paid)' : `बकाया ₹${formatNumIN(pending)} (${days} दिन)`;
+                billLines.push(`${idx + 1}. बिल #${b.billNo} (${formatDateIN(b.billDate)}) — ${otherParty}\n   कुल: ₹${formatNumIN(total)} | जमा: ₹${formatNumIN(paid)} | *${statusText}*`);
+            });
+
+            const waNo = (settings.waNumber || '98819 64888').trim();
+            const firm = (settings.firmName || 'M/s. Nirav Parikh, Daryapur').trim();
+
+            const lines = [
+                `नमस्ते ${partyName} जी,`,
+                ``,
+                `कॉटन सीड *खाता स्टेटमेंट (Ledger Statement)* — दिनांक ${formatDateIN(getTodayISO())}:`,
+                ``,
+                `• *कुल बिल राशि:* ₹${formatNumIN(totBilled)}`,
+                `• *कुल जमा पेमेंट:* ₹${formatNumIN(totPaid)}`,
+                `• *कुल बकाया राशि:* ₹${formatNumIN(totPending)}`,
+                ``,
+                `*बिल विवरण (${partyBills.length} बिल):*`,
+                ...billLines,
+                ``,
+                totPending > 0
+                    ? `कृपया बकाया पेमेंट जल्द करवाकर उसकी डिटेल मेरे *${waNo}* नंबर पर व्हाट्सएप करें।`
+                    : `आपका खाता पूर्णतः जमा है। किसी भी जानकारी के लिए मेरे *${waNo}* नंबर पर संपर्क करें।`,
+                ``,
+                `धन्यवाद,`,
+                `*${firm}*`
+            ];
+
+            return lines.join('\n');
+        }
+
+        function openPartyStatementWhatsApp() {
+            if (!selectedPartyName) return;
+            currentWhatsAppMessage = buildPartyStatementMessage(selectedPartyName, currentLedgerType);
+            currentWhatsAppPhone = (partyPhones[selectedPartyName] || '').replace(/\D/g, '');
+
+            const titleEl = document.getElementById('wa-modal-title');
+            if (titleEl) titleEl.textContent = 'Hindi Ledger Statement';
+
+            const previewEl = document.getElementById('wa-preview-text');
+            previewEl.value = currentWhatsAppMessage;
+            updateWhatsAppLink();
+
+            const shareBtn = document.getElementById('wa-share-btn');
+            if (shareBtn) {
+                shareBtn.classList.toggle('hidden', !navigator.share);
+            }
+
+            document.getElementById('whatsapp-modal').classList.remove('hidden');
+        }
+
+        function updateWhatsAppLink() {
+            const previewEl = document.getElementById('wa-preview-text');
+            if (previewEl) {
+                currentWhatsAppMessage = previewEl.value;
+            }
+            const encodedText = encodeURIComponent(currentWhatsAppMessage);
+            const waUrl = currentWhatsAppPhone.length === 10
+                ? `https://api.whatsapp.com/send?phone=91${currentWhatsAppPhone}&text=${encodedText}`
+                : `https://api.whatsapp.com/send?text=${encodedText}`;
+
+            const linkEl = document.getElementById('wa-send-link');
+            if (linkEl) linkEl.href = waUrl;
+        }
+
+        function handleWhatsAppOpen(event) {
+            updateWhatsAppLink();
+            const linkEl = document.getElementById('wa-send-link');
+            const waUrl = linkEl?.href;
+            if (!waUrl || waUrl === '#') return;
+
+            // Try opening in new window/tab; let anchor default also act as fallback
+            const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (opened) {
+                event.preventDefault();
+                setTimeout(() => closeWhatsAppModal(), 300);
+            }
+        }
+
+        async function shareWhatsAppMessage() {
+            updateWhatsAppLink();
+            if (!navigator.share) {
+                copyWhatsAppMessage();
+                return;
+            }
+            try {
+                await navigator.share({ text: currentWhatsAppMessage });
+            } catch (e) {
+                // User cancelled share sheet
+            }
+        }
+
+        function closeWhatsAppModal() {
+            document.getElementById('whatsapp-modal').classList.add('hidden');
+        }
+
+        function copyWhatsAppMessage() {
+            updateWhatsAppLink();
+            const previewEl = document.getElementById('wa-preview-text');
+            let copied = false;
+
+            // Primary: document.execCommand('copy') works reliably inside mobile WebViews & iframes
+            try {
+                if (previewEl) {
+                    previewEl.focus();
+                    previewEl.select();
+                    previewEl.setSelectionRange(0, previewEl.value.length);
+                    copied = document.execCommand('copy');
+                }
+            } catch (e) {
+                copied = false;
+            }
+
+            // Fallback: hidden textarea execCommand
+            if (!copied) {
+                try {
+                    const temp = document.createElement('textarea');
+                    temp.value = currentWhatsAppMessage;
+                    temp.style.position = 'fixed';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.focus();
+                    temp.select();
+                    temp.setSelectionRange(0, temp.value.length);
+                    copied = document.execCommand('copy');
+                    document.body.removeChild(temp);
+                } catch (e) {
+                    copied = false;
+                }
+            }
+
+            if (copied) {
+                showToast('Hindi message copied! Ab WhatsApp mein paste karein.');
+                return;
+            }
+
+            // Last fallback: Clipboard API
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentWhatsAppMessage)
+                    .then(() => showToast('Hindi message copied!'))
+                    .catch(() => showToast('Upar box par long-press karke Copy karein.'));
+            } else {
+                showToast('Upar box par long-press karke Copy karein.');
+            }
+        }
+
+        // ==========================================
+        // 9. PARTY LEDGER (BUYER / SELLER LINKED)
+        // ==========================================
+        function setLedgerType(type) {
+            currentLedgerType = type;
+            renderPartyList();
+        }
+
+        function renderPartyList() {
+            const buyerBtn = document.getElementById('toggle-buyers');
+            const sellerBtn = document.getElementById('toggle-sellers');
+            const isBuyer = currentLedgerType === 'buyer';
+
+            // Compute summary stats for both Buyer & Seller boxes
+            const buyerSet = new Set();
+            const sellerSet = new Set();
+            let totalPendingAll = 0;
+            bills.forEach(bill => {
+                if (bill.buyerName) buyerSet.add(bill.buyerName);
+                if (bill.sellerName) sellerSet.add(bill.sellerName);
+                totalPendingAll += getBillFinancials(bill).pending;
+            });
+
+            document.getElementById('buyer-box-count').textContent = buyerSet.size;
+            document.getElementById('seller-box-count').textContent = sellerSet.size;
+            document.getElementById('buyer-box-pending').textContent = formatINR(totalPendingAll);
+            document.getElementById('seller-box-pending').textContent = formatINR(totalPendingAll);
+
+            buyerBtn.className = `text-left rounded-2xl p-4 border-2 transition shadow-sm space-y-1 ${
+                isBuyer
+                    ? 'bg-emerald-700 text-white border-emerald-800 shadow-md'
+                    : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300'
+            }`;
+            sellerBtn.className = `text-left rounded-2xl p-4 border-2 transition shadow-sm space-y-1 ${
+                !isBuyer
+                    ? 'bg-emerald-700 text-white border-emerald-800 shadow-md'
+                    : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300'
+            }`;
+
+            const query = (document.getElementById('ledger-search')?.value || '').trim().toLowerCase();
+            const map = {};
+
+            bills.forEach(bill => {
+                const name = isBuyer ? bill.buyerName : bill.sellerName;
+                if (!name) return;
+                if (query && !name.toLowerCase().includes(query)) return;
+
+                if (!map[name]) {
+                    map[name] = { name, billed: 0, paid: 0, pending: 0, billCount: 0, overdueCount: 0 };
+                }
+                const { total, paid, pending } = getBillFinancials(bill);
+                const status = getBillStatus(bill);
+                map[name].billed += total;
+                map[name].paid += paid;
+                map[name].pending += pending;
+                map[name].billCount++;
+                if (status.code === 'red') map[name].overdueCount++;
+            });
+
+            const parties = Object.values(map).sort((a, b) => b.pending - a.pending);
+            const container = document.getElementById('party-cards-container');
+
+            if (!parties.length) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">Koi party nahi mili.</div>`;
+                return;
+            }
+
+            container.innerHTML = parties.map(p => `
+                <button onclick="openPartyDetail('${escapeHTML(p.name).replace(/'/g, "\\'")}', '${currentLedgerType}')" class="w-full text-left bg-white hover:bg-emerald-50/40 rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3 transition">
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHTML(p.name)}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            ${p.billCount} Bill${p.billCount === 1 ? '' : 's'}
+                            ${p.overdueCount > 0 ? ` • <span class="text-red-600 font-bold">${p.overdueCount} Overdue</span>` : ''}
+                        </p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="text-[10px] font-bold uppercase text-slate-400">${isBuyer ? 'Dena Baki' : 'Aana Baki'}</p>
+                        <p class="text-sm sm:text-base font-extrabold ${p.pending > 0 ? 'text-red-700' : 'text-emerald-700'}">${formatINR(p.pending)}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function openPartyDetail(partyName, type) {
+            selectedPartyName = partyName;
+            currentLedgerType = type;
+            const isBuyer = type === 'buyer';
+
+            document.getElementById('ledger-list-view').classList.add('hidden');
+            document.getElementById('ledger-detail-view').classList.remove('hidden');
+
+            document.getElementById('detail-party-name').textContent = partyName;
+            document.getElementById('detail-party-role').textContent = isBuyer ? 'Buyer Account Statement (खरीदार खाता)' : 'Seller Account Statement (विक्रेता खाता)';
+            document.getElementById('print-date').textContent = formatDateIN(getTodayISO());
+            document.getElementById('detail-counterparty-col').textContent = isBuyer ? 'Seller' : 'Buyer';
+
+            const phoneBox = document.getElementById('detail-phone-box');
+            const phoneLabel = document.getElementById('detail-phone-label');
+            phoneBox.classList.remove('hidden');
+            if (phoneLabel) {
+                phoneLabel.textContent = isBuyer ? 'Buyer WhatsApp Number:' : 'Seller WhatsApp Number:';
+            }
+            document.getElementById('detail-party-phone').value = partyPhones[partyName] || '';
+
+            const partyBills = bills
+                .filter(b => (isBuyer ? b.buyerName : b.sellerName) === partyName)
+                .sort((a, b) => new Date(b.billDate) - new Date(a.billDate));
+
+            let totBilled = 0, totPaid = 0, totPending = 0;
+            const tbody = document.getElementById('detail-bills-tbody');
+
+            tbody.innerHTML = partyBills.map(bill => {
+                const { total, paid, pending, isSettled } = getBillFinancials(bill);
+                const days = getDaysElapsed(bill.billDate);
+                totBilled += total;
+                totPaid += paid;
+                totPending += pending;
+                const counterparty = isBuyer ? bill.sellerName : bill.buyerName;
+                const safeId = escapeHTML(bill.id);
+
+                return `
+                    <tr>
+                        <td class="py-2.5 px-2.5">
+                            <p class="font-bold text-slate-900">${escapeHTML(bill.billNo)}</p>
+                            <p class="text-xs text-slate-500">${formatDateIN(bill.billDate)}</p>
+                        </td>
+                        <td class="py-2.5 px-2.5 font-medium text-slate-700">${escapeHTML(counterparty)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-semibold">${formatINR(total)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-semibold text-emerald-700">${formatINR(paid)}</td>
+                        <td class="py-2.5 px-2.5 text-right font-extrabold ${isSettled ? 'text-emerald-700' : 'text-red-700'}">${formatINR(pending)}</td>
+                        <td class="py-2.5 px-2.5 text-center font-bold text-xs">${isSettled ? 'Paid' : `${days}d`}</td>
+                        <td class="no-print py-2.5 px-2.5 text-right whitespace-nowrap">
+                            <button onclick="openPaymentModal('${safeId}')" class="text-xs font-bold text-emerald-700 hover:underline mr-2">Pay</button>
+                            ${!isSettled ? `<button onclick="openWhatsAppModal('${safeId}')" class="text-xs font-bold text-green-700 hover:underline">WA</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('detail-total-billed').textContent = formatINR(totBilled);
+            document.getElementById('detail-total-paid').textContent = formatINR(totPaid);
+            document.getElementById('detail-total-pending').textContent = formatINR(totPending);
+        }
+
+        function closePartyDetail() {
+            selectedPartyName = null;
+            document.getElementById('ledger-detail-view').classList.add('hidden');
+            document.getElementById('ledger-list-view').classList.remove('hidden');
+        }
+
+        function savePartyPhone() {
+            if (!selectedPartyName) return;
+            const raw = document.getElementById('detail-party-phone').value.replace(/\D/g, '').slice(-10);
+            partyPhones[selectedPartyName] = raw;
+            savePhonesToStorage();
+            showToast(raw ? 'WhatsApp number saved!' : 'Number cleared.');
+        }
+
+        // ==========================================
+        // 10. SETTINGS, EXPORT & BACKUP
+        // ==========================================
+        function saveSettings(event) {
+            event.preventDefault();
+            settings.firmName = document.getElementById('set-firm-name').value.trim() || 'M/s. Nirav Parikh, Daryapur';
+            settings.waNumber = document.getElementById('set-wa-number').value.trim() || '98819 64888';
+            settings.apiKey = document.getElementById('set-api-key').value.trim();
+            saveSettingsToStorage();
+            applySettingsToUI();
+            showToast('Settings saved!');
+        }
+
+        function exportToCSV() {
+            const headers = ['Bill No', 'Bill Date', 'Buyer Name', 'Seller Name', 'Quantity', 'Term', 'Total Amount', 'Paid Amount', 'Pending Amount', 'Days Elapsed', 'Status'];
+            const rows = bills.map(b => {
+                const { total, paid, pending, isSettled } = getBillFinancials(b);
+                const days = getDaysElapsed(b.billDate);
+                return [
+                    b.billNo,
+                    b.billDate,
+                    b.buyerName,
+                    b.sellerName,
+                    b.quantity || '',
+                    b.term === 'cd' ? '1% CD (3-5d)' : 'Dhara (15-20d)',
+                    total,
+                    paid,
+                    pending,
+                    isSettled ? 0 : days,
+                    isSettled ? 'Paid' : 'Pending'
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Payment_Reminder_Ledger_${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Excel (.csv) exported!');
+        }
+
+        function downloadJSONBackup() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                bills,
+                partyPhones,
+                settings
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Payment_Reminder_Backup_${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup downloaded!');
+        }
+
+        function restoreJSONBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (!Array.isArray(data.bills)) throw new Error('Invalid backup');
+                    bills = data.bills;
+                    partyPhones = data.partyPhones || {};
+                    if (data.settings) settings = { ...settings, ...data.settings };
+                    saveBillsToStorage();
+                    savePhonesToStorage();
+                    saveSettingsToStorage();
+                    applySettingsToUI();
+                    renderDashboard();
+                    showToast('Backup restored successfully!');
+                } catch (e) {
+                    showToast('Invalid backup file.');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            bills = [];
+            partyPhones = {};
+            saveBillsToStorage();
+            savePhonesToStorage();
+            renderDashboard();
+            showToast('All data cleared.');
+        }
+
+        function resetToSampleData() {
+            bills = getSampleBills();
+            saveBillsToStorage();
+            renderDashboard();
+            showToast('Sample deals loaded.');
+        }
+
+        // ==========================================
+        // 11. CONFIRMATION MODAL & INIT
+        // ==========================================
+        function openConfirmModal(title, desc, callback) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            confirmCallback = callback;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            confirmCallback = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        // Initialize app on load
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPWA();
+            loadData();
+            applySettingsToUI();
+            updatePartyDatalists();
+            const dateEl = document.getElementById('bill-date');
+            if (dateEl) dateEl.value = getTodayISO();
+            switchTab('dashboard');
+        });
+    </script>
+</body>
+</html>
+```
