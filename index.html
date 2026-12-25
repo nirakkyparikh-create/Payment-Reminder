@@ -683,12 +683,13 @@
                 <circle cx="356" cy="348" r="96" fill="#10b981" stroke="#065f46" stroke-width="16"/>
                 <path d="M356 296c-22 0-40 18-40 40v24l-12 14v8h104v-8l-12-14v-24c0-22-18-40-40-40zm0 112c10 0 18-8 18-18h-36c0 10 8 18 18 18z" fill="#ffffff"/>
             </svg>`;
-            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+            const iconUrl = 'https://nirakkyparikh-create.github.io/Payment-Reminder/IMG-20261225-WA0003.jpg';
+            
 
             // Inject favicon & Apple Touch Icon
             const linkIcon = document.createElement('link');
             linkIcon.rel = 'icon';
-            linkIcon.type = 'image/svg+xml';
+            linkIcon.type = 'image/jpeg';
             linkIcon.href = iconUrl;
             document.head.appendChild(linkIcon);
 
@@ -707,8 +708,8 @@
                 background_color: '#f1f5f9',
                 theme_color: '#065f46',
                 icons: [
-                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    { src: iconUrl, sizes: '192x192', type: 'image/jpeg', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
                 ]
             };
             const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
